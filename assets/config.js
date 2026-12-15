@@ -9,5 +9,5 @@ window.CONFIG = {
     note: "Фільм чи музика на фоні, а настільні ігри можна принести з собою."
   },
   // URL веб-застосунку Google Apps Script (див. google-script.gs). Порожньо = відповіді нікуди не надсилаються.
-  sheetUrl: ""
+  sheetUrl: "https://script.google.com/macros/s/AKfycbzfaxHglFVpeTT0eoJL540OCvWzjVBOhsBkjhTCp1E3m_LdVQbFCjDpelWh3LdjI4GZUg/exec"
 };
