@@ -86,7 +86,7 @@
         <div class="who">Дорогі ${esc(listNames)}</div>
         <p class="lead">З великою радістю запрошуємо вас розділити з нами різдвяний вечір: затишок, смачну вечерю, колядки й щирі розмови.</p></div>
       <div class="orn-div">✦</div>
-      <div class="card reveal">${head("cal", "Запрошення")}<div class="facts">
+      <div class="card">${head("cal", "Запрошення")}<div class="facts">
         ${fact("cal", "Дата", E.date)}${fact("clock", "Початок", E.time)}${fact("pin", "Де", E.place, 1)}${fact("dress", "Дрес-код", E.dress, 1)}</div>
         ${E.note ? `<div class="note">${svg("info")}<span>${esc(E.note)}</span></div>` : ""}</div>
       <div class="card" id="c1">${head("people", "Хто буде")}${members}</div>
@@ -95,7 +95,22 @@
       <div class="foot">З теплом і світлом Різдва</div>
       <div class="bar" id="bar"><div><div class="prog-row"><span>Ваша відповідь</span><span id="cnt"></span></div>
         <div class="prog"><i id="pg"></i></div><button class="cta" id="go" disabled>${svg("send")}Прийняти запрошення</button><div class="err" id="err"></div></div></div>`;
-    bind(); check();
+    bind(); check(); reveal();
+  }
+
+  // Поява блоків під час прокрутки
+  function reveal() {
+    const els = document.querySelectorAll(".card, .fact, .member, .q, .orn-div, .foot");
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
+    els.forEach(el => {
+      el.classList.add("rv");
+      const i = [...el.parentNode.children].indexOf(el);
+      el.style.setProperty("--d", (el.classList.contains("card") ? 0 : Math.min(i, 4) * 80) + "ms");
+      io.observe(el);
+    });
   }
 
   function bind() {
