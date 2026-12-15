@@ -177,12 +177,22 @@
     const rs = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
     rs(); addEventListener("resize", rs);
     const n = Math.min(100, Math.floor(innerWidth / 9));
-    for (let i = 0; i < n; i++) f.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + .6, s: Math.random() * .8 + .3, d: Math.random() * 6.28 });
+    // z: глибина (0.3 далеко … 1 близько). Ближчі сніжинки більші й сильніше рухаються разом зі сторінкою.
+    for (let i = 0; i < n; i++) { const z = Math.random() * .7 + .3;
+      f.push({ x: Math.random() * W, y: Math.random() * H, z, r: z * 2.6 + .4, s: z * .55 + .1, d: Math.random() * 6.28 }); }
+    // Снігу «прив'язаний» до сторінки: прокрутка вниз зсуває його вгору разом із контентом, вгору — вниз.
+    let lastY = scrollY, pend = 0;
+    addEventListener("scroll", () => { pend += scrollY - lastY; lastY = scrollY; }, { passive: true });
     (function loop() {
-      x.clearRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,.75)";
-      f.forEach(p => { p.y += p.s; p.d += .01; p.x += Math.sin(p.d) * .4;
-        if (p.y > H) { p.y = -5; p.x = Math.random() * W; }
-        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); });
+      const dy = pend * .35; pend -= dy;   // плавне згладжування різких стрибків
+      x.clearRect(0, 0, W, H);
+      f.forEach(p => {
+        p.y += p.s - dy * p.z; p.d += .01; p.x += Math.sin(p.d) * .35 * p.z;
+        if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
+        else if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
+        x.fillStyle = `rgba(255,255,255,${.35 + p.z * .5})`;
+        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill();
+      });
       requestAnimationFrame(loop);
     })();
   })();
