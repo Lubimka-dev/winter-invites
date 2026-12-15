@@ -7,24 +7,33 @@
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1510;color:#f6ead2;font-family:system-ui,sans-serif;padding:20px;box-sizing:border-box}
 main{width:100%;max-width:420px}
 h1{font-size:22px;margin:0 0 6px}p{color:#bfae8c;margin:0 0 20px;line-height:1.5}
-button{width:100%;font:inherit;font-weight:700;font-size:17px;padding:16px;margin:8px 0;border:0;border-radius:14px;color:#2a1a05;background:linear-gradient(135deg,#f7e1a0,#c79a33)}
-#s{margin-top:18px;min-height:48px;line-height:1.5}.ok{color:#6be0a6}.er{color:#ff9aa4}
-code{font-size:12px;color:#bfae8c;word-break:break-all}
+button{display:block;width:100%;font:inherit;font-weight:700;font-size:17px;padding:18px;margin:10px 0;border:0;border-radius:14px;color:#2a1a05;background:linear-gradient(135deg,#f7e1a0,#c79a33);touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,255,255,.4)}
+button:active{transform:scale(.98)}
+#st{margin-top:18px;min-height:60px;line-height:1.5;word-break:break-word}.ok{color:#6be0a6}.er{color:#ff9aa4}
+code{font-size:12px;color:#bfae8c}
 </style></head><body><main>
 <h1>Запис NFC-мітки</h1>
 <p>Натисни кнопку, потім піднеси мітку до задньої панелі телефона й тримай, доки не з'явиться «Записано».</p>
-<button data-p="a7k2">Записати мітку 1</button>
-<button data-p="m9x4">Записати мітку 2</button>
-<div id="s"></div>
+<button type="button" id="b1">Записати мітку 1</button>
+<button type="button" id="b2">Записати мітку 2</button>
+<div id="st">Завантаження…</div>
 <script>
-const s=document.getElementById('s');
-document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
-  const url=new URL('../'+b.dataset.p+'/',location.href).href;
-  if(!('NDEFReader' in window)){s.className='er';s.textContent='Цей браузер не вміє писати NFC. Відкрий сторінку в Chrome на Android.';return}
+var st=document.getElementById('st');
+function say(t,c){st.className=c||'';st.innerHTML=t}
+var hasNfc='NDEFReader' in window;
+say(hasNfc?'Браузер підтримує NFC. Обери мітку.':'Цей браузер не підтримує запис NFC (потрібен Chrome на Android).'+
+   '<br><code>'+navigator.userAgent+'</code>', hasNfc?'ok':'er');
+
+async function writeTag(p){
+  var url=new URL('../'+p+'/',location.href).href;
+  say('Піднеси мітку до задньої панелі телефона…');
   try{
-    s.className='';s.textContent='Піднеси мітку до телефона…';
-    await new NDEFReader().write({records:[{recordType:'url',data:url}]});
-    s.className='ok';s.innerHTML='Записано ✓<br><code>'+url+'</code>';
-  }catch(e){s.className='er';s.textContent='Не вдалося: '+e.message}
-});
+    var ndef=new NDEFReader();
+    await ndef.write({records:[{recordType:'url',data:url}]});
+    say('Записано ✓<br><code>'+url+'</code>','ok');
+  }catch(e){say('Не вдалося: '+(e&&e.name)+' — '+(e&&e.message),'er')}
+}
+document.getElementById('b1').addEventListener('click',function(){writeTag('a7k2')});
+document.getElementById('b2').addEventListener('click',function(){writeTag('m9x4')});
+window.addEventListener('error',function(e){say('Помилка сторінки: '+e.message,'er')});
 </script></main></body></html>
