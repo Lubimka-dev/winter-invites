@@ -90,11 +90,12 @@ input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(23
 .chip.on{background:linear-gradient(135deg,var(--gold2),#c79a33);color:#2a1a05;border-color:var(--gold2)}
 
 /* sticky action bar */
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(14px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(9,22,15,0),rgba(9,22,15,.92) 34%)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(9,20,14,.97);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.45)}
 .bar>div{max-width:640px;margin:0 auto}
 .prog-row{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:7px}
-.prog{height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:11px}
+.prog{height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:9px}
+.prog-row{margin-bottom:5px!important}.cta{padding:13px!important}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .35s}
 .cta{width:100%;font:inherit;font-weight:700;font-size:17px;padding:15px;border-radius:14px;border:0;cursor:pointer;
   color:#2a1a05;background:linear-gradient(135deg,var(--gold2),var(--gold) 50%,#c79a33);box-shadow:0 8px 28px rgba(233,196,106,.3);transition:.3s;
