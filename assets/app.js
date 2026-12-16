@@ -46,18 +46,20 @@
 
   const garland = (() => {
     const cols = ["#ff5d6c", "#ffd36b", "#6be0a6", "#ff9ee0", "#7cc7ff"];
-    let b = "", w = 720, n = 16, path = "M0 18";
+    let b = "", glow = ["", ""], w = 720, n = 16, path = "M0 18";
     for (let i = 0; i < 4; i++) path += ` Q ${w * (i * 2 + 1) / 8} 40 ${w * (i + 1) / 4} 18`;
     for (let i = 0; i < n; i++) {
       const t = (i + .5) / n, seg = Math.min(3, Math.floor(t * 4)), lt = t * 4 - seg;
       const x0 = w * seg / 4, x2 = w * (seg + 1) / 4, x1 = (x0 + x2) / 2;
       const x = (1 - lt) ** 2 * x0 + 2 * (1 - lt) * lt * x1 + lt ** 2 * x2;
       const y = (1 - lt) ** 2 * 18 + 2 * (1 - lt) * lt * 40 + lt ** 2 * 18;
+      glow[i % 2] += `<ellipse cx="${x}" cy="${y + 15}" rx="11" ry="15" fill="${cols[i % 5]}" opacity=".28"/>`;
       b += `<g class="bulb" style="color:${cols[i % 5]}"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 5}" stroke="#7a6a3a"/>
         <ellipse cx="${x}" cy="${y + 15}" rx="5.5" ry="8.5" fill="currentColor"/></g>`;
     }
     return `<div class="garland"><svg viewBox="0 0 ${w} 74" preserveAspectRatio="none">
       <path d="${path}" fill="none" stroke="#6a5526" stroke-width="2"/>${b}</svg>
+      ${glow.map(g => `<svg class="glow" viewBox="0 0 ${w} 74" preserveAspectRatio="none">${g}</svg>`).join("")}
       <div class="orn o1"><i></i></div><div class="orn o2"><i></i></div><div class="orn o3"><i></i></div></div>`;
   })();
 
