@@ -148,3 +148,4 @@ input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(23
 .person+.member,.member+.person,.person+.person{border-top:1px solid rgba(233,196,106,.12)}
 .tag{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--red2);color:#fff}.tag.on{background:var(--green)}
 dl{padding:2px 0 10px}dt{font-size:13px;color:var(--muted);margin-top:10px}dd{color:var(--cream);overflow-wrap:anywhere}
+.pick{font-size:13px;color:var(--muted);margin:-5px 0 9px}

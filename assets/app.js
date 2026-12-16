@@ -93,14 +93,22 @@
     <path d="M0-44 L7-10 L40 0 L7 10 L0 44 L-7 10 L-40 0 L-7-10Z" fill="url(#sg)"/>
     <path d="M0-26 L4-4 L26 0 L4 4 L0 26 L-4 4 L-26 0 L-4-4Z" fill="#fff" opacity=".7" transform="rotate(45)"/></svg>`;
 
+  const MAX = 2; // скільки плиток можна обрати
+  // Відповідь із вибором зберігається рядком «А, Б»; усе, чого немає серед плиток, це власний варіант
+  function parse(q, val) {
+    const parts = val ? val.split(", ") : [];
+    return { chips: parts.filter(x => q.opts.includes(x)), own: parts.filter(x => !q.opts.includes(x)).join(", ") };
+  }
+
   function qHtml(q, val) {
     const lab = `<label>${esc(q.label)}</label>`, v = esc(val || "");
     if (q.t === "text") return `<div class="q" data-q="${q.id}">${lab}<input type="text" value="${v}" placeholder="${esc(q.ph || "")}"></div>`;
     if (q.t === "area") return `<div class="q" data-q="${q.id}">${lab}<textarea placeholder="${esc(q.ph || "")}">${v}</textarea></div>`;
     if (q.t === "num") return `<div class="q" data-q="${q.id}">${lab}<input type="number" min="0" max="999" inputmode="numeric" value="${v}" placeholder="${esc(q.ph || "")}"></div>`;
-    const chips = q.opts.map(o => `<button type="button" class="chip${o === val ? " on" : ""}" data-v="${esc(o)}">${esc(o)}</button>`).join("");
-    const other = q.other ? `<input type="text" class="other" placeholder="${esc(q.other)}" value="${q.opts.includes(val) ? "" : v}">` : "";
-    return `<div class="q" data-q="${q.id}">${lab}<div class="chips">${chips}</div>${other}</div>`;
+    const sel = parse(q, val);
+    const chips = q.opts.map(o => `<button type="button" class="chip${sel.chips.includes(o) ? " on" : ""}" data-v="${esc(o)}">${esc(o)}</button>`).join("");
+    const other = q.other ? `<input type="text" class="other" placeholder="${esc(q.other)}" value="${esc(sel.own)}">` : "";
+    return `<div class="q" data-q="${q.id}">${lab}<div class="pick">Можна обрати ${MAX}</div><div class="chips">${chips}</div>${other}</div>`;
   }
   const head = (icon, title) => `<div class="ch"><span class="ico">${svg(icon)}</span><h2>${title}</h2></div>`;
   const fact = (icon, label, val, wide) => `<div class="fact${wide ? " wide" : ""}"><span class="ic">${svg(icon)}</span>
@@ -179,12 +187,21 @@
       const id = box.dataset.q, q = Q.find(x => x.id === id);
       const set = v => { a[id] = v; save(); check(); };
       if (q.t === "choice") {
-        const o = $(".other", box);
-        box.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
-          box.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
-          if (o) o.value = ""; set(c.dataset.v);
+        const o = $(".other", box), chips = [...box.querySelectorAll(".chip")];
+        let picked = parse(q, a[id]).chips; // у порядку вибору: при переборі знімається найдавніша
+        const apply = () => {
+          const own = o ? o.value.trim() : "";
+          while (picked.length > MAX - (own ? 1 : 0)) picked.shift();
+          chips.forEach(x => x.classList.toggle("on", picked.includes(x.dataset.v)));
+          set(picked.concat(own || []).join(", "));
+        };
+        chips.forEach(c => c.addEventListener("click", () => {
+          const v = c.dataset.v, had = picked.includes(v);
+          picked = picked.filter(x => x !== v);
+          if (!had) picked.push(v);
+          apply();
         }));
-        if (o) o.addEventListener("input", () => { box.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); set(o.value.trim()); });
+        if (o) o.addEventListener("input", apply);
       } else {
         $("input,textarea", box).addEventListener("input", e => set(e.target.value.trim()));
       }
