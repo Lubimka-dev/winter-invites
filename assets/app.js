@@ -173,25 +173,30 @@
   }
 
   (function snow() {
-    const c = $("#snow"), x = c.getContext("2d"); let W, H, f = [];
-    const rs = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
+    const c = $("#snow"), x = c.getContext("2d"), f = [];
+    let W = 0, H = 0;
+    // Висота лише росте: інакше на телефоні сніг стрибає, коли ховається адресний рядок.
+    const rs = () => {
+      const h = Math.max(innerWidth === W ? H : 0, innerHeight);
+      if (innerWidth === W && h === H) return;
+      W = c.width = innerWidth; H = c.height = h; c.style.height = h + "px";
+    };
     rs(); addEventListener("resize", rs);
     const n = Math.min(100, Math.floor(innerWidth / 9));
     // z: глибина (0.3 далеко … 1 близько). Ближчі сніжинки більші й сильніше рухаються разом зі сторінкою.
     for (let i = 0; i < n; i++) { const z = Math.random() * .7 + .3;
       f.push({ x: Math.random() * W, y: Math.random() * H, z, r: z * 2.6 + .4, s: z * .55 + .1, d: Math.random() * 6.28 }); }
-    // Снігу «прив'язаний» до сторінки: прокрутка вниз зсуває його вгору разом із контентом, вгору — вниз.
-    let lastY = scrollY, pend = 0;
-    addEventListener("scroll", () => { pend += scrollY - lastY; lastY = scrollY; }, { passive: true });
-    (function loop() {
-      const dy = pend * .35; pend -= dy;   // плавне згладжування різких стрибків
+    // Позиція рахується напряму від прокрутки, без згладжування, тому сніг не відстає від сторінки.
+    let prev = 0;
+    (function loop(t = 0) {
+      const k = prev ? Math.min((t - prev) / 16.7, 3) : 1; prev = t;
+      const sy = scrollY, span = H + 12;
       x.clearRect(0, 0, W, H);
       f.forEach(p => {
-        p.y += p.s - dy * p.z; p.d += .01; p.x += Math.sin(p.d) * .35 * p.z;
-        if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
-        else if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
+        p.y = (p.y + p.s * k) % span; p.d += .01 * k; p.x += Math.sin(p.d) * .35 * p.z * k;
+        const y = (((p.y - sy * p.z) % span) + span) % span - 6;
         x.fillStyle = `rgba(255,255,255,${.35 + p.z * .5})`;
-        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill();
+        x.beginPath(); x.arc(p.x, y, p.r, 0, 6.28); x.fill();
       });
       requestAnimationFrame(loop);
     })();
