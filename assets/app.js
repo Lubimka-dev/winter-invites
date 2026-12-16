@@ -20,29 +20,55 @@
   };
   const svg = n => `<svg class="i" viewBox="0 0 24 24">${ic[n]}</svg>`;
 
-  // Перші дев'ять — «головне» (обов'язкові), далі дрібниці. Серед дрібниць сховані ігрові питання.
-  const Q = [
+  // Анкета в кожного своя. req: обов'язкові; решта дрібниці, серед яких сховані ігрові питання.
+  const ADULT = [
     { id: "word", t: "text", req: 1, label: "Одним словом: яким був для вас цей рік?", ph: "Наприклад: вдячний" },
     { id: "wish", t: "area", req: 1, label: "Ваше побажання всім присутнім на вечорі", ph: "Кілька теплих слів" },
     { id: "expect", t: "choice", req: 1, label: "Чого ви чекаєте від вечора найбільше?",
       opts: ["Смачної вечері", "Приємної компанії", "Колядок і музики", "Тихої розмови", "Подарунків"], other: "Або напишіть своє" },
     { id: "carol", t: "text", req: 1, label: "Ваша улюблена колядка", ph: "Назва або перший рядок" },
-    { id: "bring", t: "text", req: 1, label: "Що ви принесете до столу?", ph: "Страва, напій чи десерт" },
     { id: "allergy", t: "text", req: 1, label: "Алергії та продукти, які ви не їсте", ph: "Якщо немає, так і напишіть" },
     { id: "gift", t: "text", label: "Який подарунок ви б зараз хотіли отримати?", ph: "Мрія без бюджету" },
-    { id: "table", t: "text", label: "Що неодмінно має бути на святковому столі?", ph: "Без чого ніяк" },
     { id: "late", t: "choice", label: "Хто з вашої родини завжди збирається найдовше?", opts: names },
     { id: "mandarins", t: "num", label: "Скільки мандаринів ви з'їсте за вечір?", ph: "0" },
     { id: "second", t: "choice", label: "Хто з вас перший попросить добавки?", opts: names },
     { id: "movie", t: "text", label: "Різдвяний фільм, який ви готові дивитися щороку", ph: "Назва" },
-    { id: "kid", t: "text", label: `${child.name}, що ти приготуєш для всіх?`, ph: "Колядку, вірш, історію або загадку" },
     { id: "word2", t: "text", label: "Яке слово вам найважче вимовити швидко?", ph: "Що першим спало на думку" }
   ];
-  const reqQ = Q.filter(q => q.req);
-  const total = names.length + reqQ.length;
+  const CHILD = [
+    { id: "expect", t: "choice", req: 1, label: "Чого ти найбільше чекаєш на святі?",
+      opts: ["Смаколиків", "Подарунків", "Ігор", "Колядок", "Гостей"], other: "Або напиши своє" },
+    { id: "carol", t: "text", req: 1, label: "Твоя улюблена колядка", ph: "Назва або перший рядок" },
+    { id: "allergy", t: "text", req: 1, label: "Що тобі не можна або не смакує?", ph: "Якщо все можна, так і напиши" },
+    { id: "kid", t: "text", label: "Що ти приготуєш для всіх?", ph: "Колядку, вірш, історію або загадку" },
+    { id: "gift", t: "text", label: "Який подарунок ти найбільше хочеш?", ph: "Мрія" },
+    { id: "mandarins", t: "num", label: "Скільки мандаринів ти з'їси?", ph: "0" },
+    { id: "late", t: "choice", label: "Хто вдома збирається найдовше?", opts: names },
+    { id: "second", t: "choice", label: "Хто перший попросить добавки?", opts: names }
+  ];
+  const FAM = [
+    { id: "bring", t: "text", req: 1, label: "Що ви принесете до столу?", ph: "Страва, напій чи десерт" },
+    { id: "table", t: "text", label: "Що неодмінно має бути на святковому столі?", ph: "Без чого ніяк" }
+  ];
+  const setOf = m => m.child ? CHILD : ADULT;
 
-  const st = { rsvp: {}, a: {} };
+  // Чернетка зберігається на телефоні після кожної зміни
   const key = "rizdvo-" + F.id;
+  let st = { v: 2, rsvp: {}, p: {}, f: {}, sent: "", tab: "" };
+  try { const s = JSON.parse(localStorage.getItem(key)); if (s && s.v === 2) st = s; } catch (e) {}
+  names.forEach(n => st.p[n] = st.p[n] || {});
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {} };
+
+  const going = () => F.members.filter(m => st.rsvp[m.name] === "yes");
+  const filled = v => (v || "").toString().trim() !== "";
+  const left = m => setOf(m).filter(q => q.req && !filled(st.p[m.name][q.id])).length;
+  function payload() {
+    const people = {};
+    going().forEach(m => people[m.name] = st.p[m.name]);
+    return { family: F.id, names, rsvp: st.rsvp, answers: { family: going().length ? st.f : {}, people } };
+  }
+  const snapshot = () => JSON.stringify([names.map(n => st.rsvp[n] || ""), payload().answers]);
+  let editing = false;
 
   const garland = (() => {
     const cols = ["#ff5d6c", "#ffd36b", "#6be0a6", "#ff9ee0", "#7cc7ff"];
@@ -67,22 +93,55 @@
     <path d="M0-44 L7-10 L40 0 L7 10 L0 44 L-7 10 L-40 0 L-7-10Z" fill="url(#sg)"/>
     <path d="M0-26 L4-4 L26 0 L4 4 L0 26 L-4 4 L-26 0 L-4-4Z" fill="#fff" opacity=".7" transform="rotate(45)"/></svg>`;
 
-  function qHtml(q) {
-    const lab = `<label>${esc(q.label)}</label>`;
-    if (q.t === "text") return `<div class="q" data-q="${q.id}">${lab}<input type="text" placeholder="${esc(q.ph || "")}"></div>`;
-    if (q.t === "area") return `<div class="q" data-q="${q.id}">${lab}<textarea placeholder="${esc(q.ph || "")}"></textarea></div>`;
-    if (q.t === "num") return `<div class="q" data-q="${q.id}">${lab}<input type="number" min="0" max="999" inputmode="numeric" placeholder="${esc(q.ph || "")}"></div>`;
-    const chips = q.opts.map(o => `<button type="button" class="chip" data-v="${esc(o)}">${esc(o)}</button>`).join("");
-    const other = q.other ? `<input type="text" placeholder="${esc(q.other)}" class="other">` : "";
+  function qHtml(q, val) {
+    const lab = `<label>${esc(q.label)}</label>`, v = esc(val || "");
+    if (q.t === "text") return `<div class="q" data-q="${q.id}">${lab}<input type="text" value="${v}" placeholder="${esc(q.ph || "")}"></div>`;
+    if (q.t === "area") return `<div class="q" data-q="${q.id}">${lab}<textarea placeholder="${esc(q.ph || "")}">${v}</textarea></div>`;
+    if (q.t === "num") return `<div class="q" data-q="${q.id}">${lab}<input type="number" min="0" max="999" inputmode="numeric" value="${v}" placeholder="${esc(q.ph || "")}"></div>`;
+    const chips = q.opts.map(o => `<button type="button" class="chip${o === val ? " on" : ""}" data-v="${esc(o)}">${esc(o)}</button>`).join("");
+    const other = q.other ? `<input type="text" class="other" placeholder="${esc(q.other)}" value="${q.opts.includes(val) ? "" : v}">` : "";
     return `<div class="q" data-q="${q.id}">${lab}<div class="chips">${chips}</div>${other}</div>`;
   }
   const head = (icon, title) => `<div class="ch"><span class="ico">${svg(icon)}</span><h2>${title}</h2></div>`;
   const fact = (icon, label, val, wide) => `<div class="fact${wide ? " wide" : ""}"><span class="ic">${svg(icon)}</span>
     <div><small>${label}</small><b class="${val ? "" : "tbd"}">${val ? esc(val) : "буде повідомлено"}</b></div></div>`;
+  const av = n => `<span class="av">${esc(n[0])}</span>`;
+
+  function formHtml() {
+    const members = F.members.map(m => `<div class="member" data-m="${esc(m.name)}">${av(m.name)}<span class="nm">${esc(m.name)}</span>
+      <div class="seg">${[["yes", "check", "Буду"], ["no", "x", "Не зможу"]].map(([v, i, t]) =>
+        `<button type="button" class="${v}${st.rsvp[m.name] === v ? " on" : ""}" data-v="${v}">${svg(i)}${t}</button>`).join("")}</div></div>`).join("");
+    const tabs = F.members.map(m => `<button type="button" class="tab" data-m="${esc(m.name)}">${esc(m.name)}<em></em></button>`).join("");
+    const panels = F.members.map(m => { const Q = setOf(m), a = st.p[m.name];
+      return `<div class="panel" data-m="${esc(m.name)}">
+        ${Q.filter(q => q.req).map(q => qHtml(q, a[q.id])).join("")}
+        <div class="sub">Кілька дрібниць (за бажанням)</div>
+        ${Q.filter(q => !q.req).map(q => qHtml(q, a[q.id])).join("")}
+        <button type="button" class="next"></button></div>`; }).join("");
+    return `${st.sent ? `<div class="note draft">${svg("info")}<span>Ви редагуєте надіслану відповідь. Щоб зміни дійшли, натисніть «Зберегти зміни».</span></div>` : ""}
+      <div class="card" id="c1">${head("people", "Хто буде")}${members}</div>
+      <div class="card" id="c2">${head("chat", "Анкета кожного")}<p class="hint">Передавайте телефон по черзі. Усе зберігається саме.</p>
+        <div class="tabs">${tabs}</div>${panels}</div>
+      <div class="card" id="c3">${head("gift", "Від усієї родини")}${FAM.map(q => qHtml(q, st.f[q.id])).join("")}</div>`;
+  }
+
+  function summaryHtml() {
+    const yes = going().map(m => m.name);
+    const list = (Q, a) => Q.filter(q => filled(a[q.id])).map(q => `<dt>${esc(q.label)}</dt><dd>${esc(a[q.id])}</dd>`).join("");
+    const rows = F.members.map(m => { const on = st.rsvp[m.name] === "yes";
+      const who = `${av(m.name)}<span class="nm">${esc(m.name)}</span><span class="tag${on ? " on" : ""}">${on ? "буде" : "не зможе"}</span>`;
+      return on ? `<details class="person"><summary class="member">${who}</summary><dl>${list(setOf(m), st.p[m.name])}</dl></details>`
+                : `<div class="member">${who}</div>`; }).join("");
+    return `<div class="card thanks" id="sum"><h2>Дякуємо!</h2>
+        <p>${yes.length ? `Запрошення прийнято. Чекаємо на вас: ${esc(yes.join(", "))}.` : "Дякуємо, що повідомили. Ми завжди про вас пам'ятаємо."}</p>
+        <p class="hint">Відповіді надіслано. Торкніться імені, щоб переглянути їх. На вас чекає сюрприз із відповідей усіх гостей.</p></div>
+      <div class="card">${head("chat", "Ваші відповіді")}${rows}
+        ${yes.length && list(FAM, st.f) ? `<div class="sub">Від усієї родини</div><dl>${list(FAM, st.f)}</dl>` : ""}
+        <button type="button" class="next" id="edit">Редагувати відповіді</button></div>`;
+  }
 
   function render() {
-    const members = F.members.map(m => `<div class="member" data-m="${esc(m.name)}"><span class="av">${esc(m.name[0])}</span><span class="nm">${esc(m.name)}</span>
-      <div class="seg"><button type="button" class="yes" data-v="yes">${svg("check")}Буду</button><button type="button" class="no" data-v="no">${svg("x")}Не зможу</button></div></div>`).join("");
+    const sent = st.sent && !editing && st.sent === snapshot();
     $("#app").innerHTML = `${garland}
       <div class="hero">${star}<div class="kicker">${esc(E.title)}</div><h1>Христос народився!</h1>
         <div class="who">Дорогі ${esc(listNames)}</div>
@@ -91,13 +150,13 @@
       <div class="card">${head("cal", "Запрошення")}<div class="facts">
         ${fact("cal", "Дата", E.date)}${fact("clock", "Початок", E.time)}${fact("pin", "Де", E.place, 1)}${fact("dress", "Дрес-код", E.dress, 1)}</div>
         ${E.note ? `<div class="note">${svg("info")}<span>${esc(E.note)}</span></div>` : ""}</div>
-      <div class="card" id="c1">${head("people", "Хто буде")}${members}</div>
-      <div class="card" id="c2">${head("chat", "Спочатку головне")}${reqQ.map(qHtml).join("")}</div>
-      <div class="card" id="c3">${head("gift", "Кілька дрібниць")}${Q.filter(q => !q.req).map(qHtml).join("")}</div>
+      ${sent ? summaryHtml() : formHtml()}
       <div class="foot">З теплом і світлом Різдва</div>
-      <div class="bar" id="bar"><div><div class="prog-row"><span>Ваша відповідь</span><span id="cnt"></span></div>
-        <div class="prog"><i id="pg"></i></div><button class="cta" id="go" disabled>${svg("send")}Прийняти запрошення</button><div class="err" id="err"></div></div></div>`;
-    bind(); check(); reveal();
+      ${sent ? "" : `<div class="bar" id="bar"><div><div class="prog-row"><span>Ваша відповідь</span><span id="cnt"></span></div>
+        <div class="prog"><i id="pg"></i></div><button class="cta" id="go" disabled>${svg("send")}${st.sent ? "Зберегти зміни" : "Прийняти запрошення"}</button><div class="err" id="err"></div></div></div>`}`;
+    if (sent) $("#edit").addEventListener("click", () => { editing = true; render(); $("#c1").scrollIntoView({ behavior: "smooth", block: "center" }); });
+    else { bind(); check(); }
+    reveal();
   }
 
   // Поява блоків під час прокрутки
@@ -106,7 +165,7 @@
     if (!("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-    }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
+    }), { threshold: .05, rootMargin: "0px 0px -6% 0px" });
     els.forEach(el => {
       el.classList.add("rv");
       const i = [...el.parentNode.children].indexOf(el);
@@ -115,33 +174,62 @@
     });
   }
 
-  function bind() {
-    document.querySelectorAll(".member").forEach(row => row.addEventListener("click", e => {
-      const b = e.target.closest("button"); if (!b) return;
-      st.rsvp[row.dataset.m] = b.dataset.v;
-      row.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); check();
-    }));
-    document.querySelectorAll(".q").forEach(box => {
+  function bindQuestions(root, Q, a) {
+    root.querySelectorAll(".q").forEach(box => {
       const id = box.dataset.q, q = Q.find(x => x.id === id);
+      const set = v => { a[id] = v; save(); check(); };
       if (q.t === "choice") {
-        box.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
-          box.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); c.classList.add("on");
-          const o = $(".other", box); if (o) o.value = ""; st.a[id] = c.dataset.v; check();
-        }));
         const o = $(".other", box);
-        if (o) o.addEventListener("input", () => { box.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); st.a[id] = o.value.trim(); check(); });
+        box.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+          box.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
+          if (o) o.value = ""; set(c.dataset.v);
+        }));
+        if (o) o.addEventListener("input", () => { box.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); set(o.value.trim()); });
       } else {
-        $("input,textarea", box).addEventListener("input", e => { st.a[id] = e.target.value.trim(); check(); });
+        $("input,textarea", box).addEventListener("input", e => set(e.target.value.trim()));
       }
     });
+  }
+
+  function openTab(name, scroll) {
+    st.tab = name; save(); check();
+    if (scroll) $("#c2 .tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function bind() {
+    document.querySelectorAll("#c1 .member").forEach(row => row.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      st.rsvp[row.dataset.m] = b.dataset.v;
+      row.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); save(); check();
+    }));
+    document.querySelectorAll(".panel").forEach(p => bindQuestions(p, setOf(F.members.find(m => m.name === p.dataset.m)), st.p[p.dataset.m]));
+    bindQuestions($("#c3"), FAM, st.f);
+    document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => openTab(t.dataset.m)));
+    document.querySelectorAll(".panel .next").forEach(b => b.addEventListener("click", () => openTab(b.dataset.to, true)));
     $("#go").addEventListener("click", submit);
   }
 
-  function done() {
-    return names.filter(x => st.rsvp[x]).length + reqQ.filter(q => (st.a[q.id] || "").toString().trim()).length;
-  }
+  // Оновлює вкладки, лічильник і кнопку під поточний стан
   function check() {
-    const d = done();
+    const g = going(), gn = g.map(m => m.name);
+    const cur = gn.includes(st.tab) ? st.tab : gn[0];
+    $("#c2").hidden = $("#c3").hidden = !g.length;
+    document.querySelectorAll(".tab").forEach(t => {
+      const m = F.members.find(x => x.name === t.dataset.m), n = left(m);
+      t.hidden = !gn.includes(m.name);
+      t.classList.toggle("on", m.name === cur);
+      t.classList.toggle("ok", !n);
+      $("em", t).textContent = n || "✓";
+    });
+    document.querySelectorAll(".panel").forEach(p => {
+      p.hidden = p.dataset.m !== cur;
+      const i = gn.indexOf(p.dataset.m), rest = gn.slice(i + 1).concat(gn.slice(0, Math.max(i, 0)));
+      const to = rest.find(n => left(F.members.find(m => m.name === n))), b = $(".next", p);
+      b.hidden = !to; if (to) { b.dataset.to = to; b.textContent = `Далі: ${to} →`; }
+    });
+    const famReq = g.length ? FAM.filter(q => q.req) : [];
+    const total = names.length + g.reduce((s, m) => s + setOf(m).filter(q => q.req).length, 0) + famReq.length;
+    const d = total - names.filter(n => !st.rsvp[n]).length - g.reduce((s, m) => s + left(m), 0) - famReq.filter(q => !filled(st.f[q.id])).length;
     $("#go").disabled = d < total;
     $("#cnt").textContent = `${d} з ${total}`;
     $("#pg").style.width = (d / total * 100) + "%";
@@ -149,32 +237,21 @@
 
   async function submit() {
     const btn = $("#go"); btn.disabled = true; $("#err").textContent = "";
-    const payload = { family: F.id, names, rsvp: st.rsvp, answers: st.a };
+    const snap = snapshot();
     try {
       if (C.sheetUrl) {
         // text/plain, щоб браузер не робив preflight; Apps Script приймає це без проблем
-        const r = await fetch(C.sheetUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        const r = await fetch(C.sheetUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload()) });
         const j = await r.json();
         if (!j.ok) throw new Error("save failed");
       }
-      localStorage.setItem(key, JSON.stringify(payload));
-      thanks(payload);
+      st.sent = snap; editing = false; save(); render();
+      $("#sum").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (e) {
       btn.disabled = false;
-      $("#err").textContent = "Не вдалося надіслати. Спробуйте ще раз за мить.";
+      $("#err").textContent = "Не вдалося надіслати. Відповіді збережені на телефоні, спробуйте ще раз.";
     }
   }
 
-  function thanks(p) {
-    const yes = names.filter(n => p.rsvp[n] === "yes");
-    const msg = yes.length ? `Чекаємо на вас: ${yes.join(", ")}.` : "Дякуємо, що повідомили. Ми завжди про вас пам'ятаємо.";
-    ["c1", "c2", "c3", "bar"].forEach(id => { const el = $("#" + id); if (el) el.remove(); });
-    $(".foot").insertAdjacentHTML("beforebegin", `<div class="card thanks"><h2>Дякуємо!</h2><p>${esc(msg)}</p>
-      <p style="color:var(--muted);margin-top:10px;font-size:16px">Вашу відповідь збережено. На вас чекає сюрприз із відповідей усіх гостей.</p></div>`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
   render();
-  const saved = localStorage.getItem(key);
-  if (saved) thanks(JSON.parse(saved));
 })();

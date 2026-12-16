@@ -130,3 +130,21 @@ input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(23
 .foot{text-align:center;color:var(--muted);font-family:var(--serif);font-style:italic;margin-top:34px}
 .seg button{white-space:nowrap}.member .nm{min-width:0}
 @media(max-width:480px){.facts{grid-template-columns:1fr}.seg button{padding:9px 11px;font-size:14px}.seg svg.i{display:none}.av{width:38px;height:38px}.member{gap:10px}}
+
+/* анкета кожного, підсумок */
+[hidden]{display:none!important}
+.hint{font-size:14px!important;color:var(--muted)!important;font-family:var(--ui)!important;margin-top:8px}
+#c2 .hint{margin:-6px 0 14px}
+.tabs{display:flex;gap:8px;scroll-margin-top:16px}
+.tab{flex:1;min-width:0;font:inherit;font-weight:600;font-size:15px;color:var(--muted);background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:10px 6px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.tab em{font-style:normal;font-size:12px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;background:rgba(233,196,106,.18);color:var(--gold2)}
+.tab.ok em{background:var(--green);color:#fff}
+.tab.on{color:#2a1a05;background:linear-gradient(135deg,var(--gold2),#c79a33);border-color:var(--gold2)}
+.tab.on em{background:rgba(0,0,0,.2);color:#fff}.tab.on.ok em{background:var(--green)}
+.sub{margin-top:24px;padding-top:16px;border-top:1px solid rgba(233,196,106,.16);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.next{width:100%;margin-top:20px;font:inherit;font-weight:700;font-size:16px;color:var(--gold2);background:rgba(233,196,106,.1);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.draft{margin:16px 4px 0}
+.person summary{cursor:pointer;list-style:none}.person summary::-webkit-details-marker{display:none}
+.person+.member,.member+.person,.person+.person{border-top:1px solid rgba(233,196,106,.12)}
+.tag{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--red2);color:#fff}.tag.on{background:var(--green)}
+dl{padding:2px 0 10px}dt{font-size:13px;color:var(--muted);margin-top:10px}dd{color:var(--cream);overflow-wrap:anywhere}
