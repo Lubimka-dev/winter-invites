@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#070a17">
+<title>Дзінь!</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1b2148 0,#0a0d20 52%,#03040a 100%);color:#f6ead2;font-family:system-ui,sans-serif}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;text-align:center}
+.stage{position:relative;width:min(62vw,280px);aspect-ratio:1}
+.wave{position:absolute;inset:14%;border-radius:50%;border:2px solid #ffd978;opacity:0;animation:wave 2.4s ease-out infinite}
+.wave:nth-child(2){animation-delay:.5s}.wave:nth-child(3){animation-delay:1s}
+@keyframes wave{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.75);opacity:0}}
+svg{position:absolute;inset:12%;width:76%;height:76%;overflow:visible;filter:drop-shadow(0 0 18px rgba(255,190,60,.75));transform-origin:50% 8%;animation:swing 2.4s ease-in-out infinite}
+@keyframes swing{0%,55%,100%{transform:rotate(0)}6%{transform:rotate(22deg)}14%{transform:rotate(-18deg)}22%{transform:rotate(13deg)}30%{transform:rotate(-8deg)}40%{transform:rotate(4deg)}}
+.clapper{transform-origin:50px 30px;animation:clap 2.4s ease-in-out infinite}
+@keyframes clap{0%,55%,100%{transform:rotate(0)}8%{transform:rotate(-14deg)}16%{transform:rotate(14deg)}24%{transform:rotate(-9deg)}32%{transform:rotate(6deg)}}
+h1{margin:0;font:400 clamp(72px,26vw,150px)/1.1 'Great Vibes',cursive;background:linear-gradient(100deg,#c98a22,#ffe9a8 35%,#fffdf0 50%,#ffe9a8 65%,#c98a22);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .2em;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both,shine 3.2s linear infinite;filter:drop-shadow(0 0 14px rgba(255,180,50,.6))}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
+p{margin:0;min-height:1.4em;color:#aab0c8;font-size:16px}
+.flake{position:absolute;top:-10px;border-radius:50%;background:#dfe6ff;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(20px,105vh)}}
+</style></head><body>
+<main>
+<div class="stage" aria-hidden="true"><div class="wave"></div><div class="wave"></div><div class="wave"></div>
+<svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f3c558"/><stop offset="1" stop-color="#b9781a"/></linearGradient></defs>
+<g class="clapper"><circle cx="50" cy="84" r="8" fill="url(#g)"/></g>
+<circle cx="50" cy="12" r="6" fill="none" stroke="url(#g)" stroke-width="4"/>
+<path d="M50 17C32 17 27 32 26 48c-1 15-5 20-11 25-3 3-1 7 3 7h64c4 0 6-4 3-7-6-5-10-10-11-25-1-16-6-31-24-31Z" fill="url(#g)"/>
+<path d="M36 36c2-7 6-10 10-11" fill="none" stroke="#fffbe6" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg></div>
+<h1>Дзінь!</h1>
+<p id="s"></p>
+</main>
+<script>
+(() => {
+  const s = document.getElementById("s");
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement("i"), r = 1 + Math.random() * 3;
+    f.className = "flake";
+    f.style.cssText = `left:${Math.random() * 100}%;width:${r}px;height:${r}px;opacity:${.25 + r / 6};animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 16}s`;
+    document.body.appendChild(f);
+  }
+  const nav = performance.getEntriesByType("navigation")[0];
+  if (nav && nav.type === "back_forward") return;
+  const h = new Date().getHours();
+  if (h >= 22 || h < 8) { s.textContent = "Зараз тиха година, дзвінок мовчить"; return; }
+  fetch("https://ntfy.sh/dim-door-515e7d10e046d75e428d", { method: "POST", body: "ring" })
+    .then(r => { s.textContent = r.ok ? "Сигнал надіслано" : "Не вдалося подзвонити"; })
+    .catch(() => { s.textContent = "Немає інтернету"; });
+})();
+</script>
+</body></html>
