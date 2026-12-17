@@ -14,6 +14,6 @@
     if (!home || !new URLSearchParams(location.search).has("nfc")) return;
     const nav = performance.getEntriesByType("navigation")[0];
     if (nav && nav.type === "back_forward") return;
-    location.assign(home + "?g=" + encodeURIComponent(window.FAMILY.id));
+    location.assign(home + "?g=" + encodeURIComponent(window.FAMILY.id) + "&t=" + Date.now());
   } catch (e) {}
 })();
