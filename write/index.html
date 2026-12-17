@@ -25,7 +25,7 @@ say(hasNfc?'Браузер підтримує NFC. Обери мітку.':'Це
    '<br><code>'+navigator.userAgent+'</code>', hasNfc?'ok':'er');
 
 async function writeTag(p){
-  var url=new URL('../'+p+'/',location.href).href;
+  var url=new URL('../'+p+'/?nfc',location.href).href;
   say('Піднеси мітку до задньої панелі телефона…');
   try{
     var ndef=new NDEFReader();
