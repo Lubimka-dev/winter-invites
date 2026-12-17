@@ -5,6 +5,8 @@
 
 const READ_TOKEN = 'ЗМІНИ_МЕНЕ_НА_ДОВІЛЬНИЙ_СЕКРЕТ'; // ключ читання й редагування. НЕ публікувати
 
+// Коди з персональних посилань (?k=...). Справжні значення лише в опублікованому скрипті.
+const CODES = { a7k2: '', m9x4: '' };
 const FAMILIES = { a7k2: ['Маша', 'Саша', 'Богдан'], m9x4: ['Максим', 'Діма', 'Настя'] };
 const PERSONAL = [
   ['word', 'Рік одним словом'], ['wish', 'Побажання'], ['expect', 'Чого чекає'], ['carol', 'Колядка'],
@@ -29,6 +31,7 @@ function doPost(e) {
     const p = JSON.parse(e.postData.contents);
     if (!Object.prototype.hasOwnProperty.call(FAMILIES, p.family)) throw new Error('bad family');
     if (e.postData.contents.length > 40000) throw new Error('too large');
+    if (p.token === undefined && CODES[p.family] && p.k !== CODES[p.family]) throw new Error('bad code');
     if (p.action !== undefined || p.token !== undefined) {
       if (p.token !== READ_TOKEN || READ_TOKEN.indexOf('ЗМІНИ') === 0) throw new Error('bad token');
       if (p.action !== 'set' && p.action !== 'delete') throw new Error('bad action');

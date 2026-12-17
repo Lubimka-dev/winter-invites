@@ -24,8 +24,12 @@ var hasNfc='NDEFReader' in window;
 say(hasNfc?'Браузер підтримує NFC. Обери мітку.':'Цей браузер не підтримує запис NFC (потрібен Chrome на Android).'+
    '<br><code>'+navigator.userAgent+'</code>', hasNfc?'ok':'er');
 
+// Коди сімей приходять посиланням write/#a7k2=...&m9x4=... і запам'ятовуються на телефоні: у репозиторії їх немає
+new URLSearchParams(location.hash.slice(1)).forEach(function(v,k){try{localStorage.setItem('code-'+k,v)}catch(e){}});
 async function writeTag(p){
-  var url=new URL('../'+p+'/?nfc',location.href).href;
+  var code=localStorage.getItem('code-'+p);
+  if(!code){say('Немає коду для цієї мітки. Відкрий цю сторінку за посиланням із кодами.','er');return}
+  var url=new URL('../'+p+'/?nfc&k='+encodeURIComponent(code),location.href).href;
   say('Піднеси мітку до задньої панелі телефона…');
   try{
     var ndef=new NDEFReader();

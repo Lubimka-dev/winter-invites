@@ -9,11 +9,7 @@
     return send(url, o);
   };
   if (code) return;
-  const note = "Щоб надіслати відповідь, відкрийте запрошення через свою листівку.";
-  const lock = () => {
-    const go = document.querySelector("#go"), err = document.querySelector("#err");
-    if (go && !go.disabled) go.disabled = true;
-    if (err && err.textContent !== note) err.textContent = note;
-  };
-  new MutationObserver(lock).observe(document.getElementById("app"), { subtree: true, childList: true, attributes: true });
+  // Без коду запрошення не показується
+  window.LOCKED = true;
+  document.getElementById("app").innerHTML = '<p style="margin:35vh auto 0;max-width:320px;padding:0 24px;text-align:center;line-height:1.6">Це особисте запрошення.<br>Щоб відкрити його, прикладіть телефон до своєї листівки.</p>';
 })();

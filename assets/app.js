@@ -1,4 +1,5 @@
 (() => {
+  if (window.LOCKED) return;
   const F = window.FAMILY, C = window.CONFIG, E = C.event;
   const child = F.members.find(m => m.child);
   const names = F.members.map(m => m.name);
